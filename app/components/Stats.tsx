@@ -2,6 +2,7 @@ import { Link, router } from 'expo-router';
 import React from 'react';
 import {
     Modal,
+    Platform,
     SafeAreaView,
     ScrollView,
     StyleSheet,
@@ -11,6 +12,7 @@ import {
 } from 'react-native';
 import { useQuestions } from '../context/QuestionsContext';
 import { useStats } from '../hooks/useStats';
+import { downloadHistory } from '../services/exportHistory';
 
 // Add props for selected exam
 interface StatsProps {
@@ -157,12 +159,22 @@ const Stats: React.FC<StatsProps> = ({ selectedExam }) => {
           <View style={styles.cardHeader}>
             <Text style={styles.cardTitle}>Recent Activity</Text>
             {history.length > 0 && (
-              <TouchableOpacity
-                style={styles.clearButton}
-                onPress={clearHistory}
-              >
-                <Text style={styles.clearButtonText}>Clear All</Text>
-              </TouchableOpacity>
+              <View style={styles.headerButtons}>
+                {Platform.OS === 'web' && (
+                  <TouchableOpacity
+                    style={styles.exportButton}
+                    onPress={() => downloadHistory(selectedExam, history)}
+                  >
+                    <Text style={styles.clearButtonText}>Export</Text>
+                  </TouchableOpacity>
+                )}
+                <TouchableOpacity
+                  style={styles.clearButton}
+                  onPress={clearHistory}
+                >
+                  <Text style={styles.clearButtonText}>Clear All</Text>
+                </TouchableOpacity>
+              </View>
             )}
           </View>
           {history.length === 0 ? (
@@ -315,6 +327,16 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: '500',
     color: '#333',
+  },
+  headerButtons: {
+    flexDirection: 'row',
+    gap: 12,
+  },
+  exportButton: {
+    backgroundColor: '#2196F3',
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 8,
   },
   clearButton: {
     backgroundColor: '#F44336',
